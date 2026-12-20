@@ -1,0 +1,64 @@
+AC-to-DC Rectifier + Buck Converter -- LTspice Results Summary
+==============================================================
+Simulator: LTspice 26.2.1 for Windows (Analog Devices official
+LTspice64.msi, SHA256 33b68384...e2e20), run 2026-12-20.
+Batch commands: LTspice.exe -b Rectifier.asc / BuckConverter.asc /
+CompleteSystem.asc. Full .meas logs: Results/LTspice_Logs/.
+Screenshots: Results/LTspice_Screenshots/ (real LTspice GUI captures).
+Waveform export: Results/ltspice_complete_system_data.csv
+(time_s,vac_V,iac_A,vbus_V,pwm_V,vsw_V,il_A,vout_V; 10 us grid,
+exported from CompleteSystem.raw; AnalyzeResults.m reads it).
+Experiment sweep: Results/ltspice_experiments.csv (13 cases, same
+grid as the Python/MATLAB-model experiments.csv).
+
+SCHEMATIC FIXES FOUND BY ACTUALLY RUNNING LTSPICE
+The first batch run exposed three unconnected pins in the hand-written
+.asc files (netlist showed NC nodes, bus = 0 V): source-to-Rs wire gap,
+Rs output wire shorting the resistor, and freewheel-diode cathode gap.
+Wire segments were corrected (no component values changed), an AC_SRC
+label was added, and Pin/Pout/Efficiency .meas directives were added.
+All three schematics now simulate cleanly with no errors/floating nodes
+and open in a standard LTspice install (.plt plot files included).
+
+MEASURED RESULTS (.meas, steady-state windows as noted)
+Rectifier.asc (100-120 ms, 10 ohm directly on bus):
+  Vbus avg 11.917 V, min 10.628, max 13.497, ripple 2.869 V pp
+  (heavy direct load -> large ripple, as expected)
+BuckConverter.asc (40-50 ms, stiff 15 V bus):
+  Vout avg 4.852 V, ripple 5.83 mV pp (switching only)
+  IL avg 0.485 A, ripple 0.175 A pp (theory 0.171 A)
+  Pin 2.477 W, Pout 2.354 W, efficiency 95.04 % (buck stage only)
+CompleteSystem.asc (150-200 ms):
+  Vbus avg 14.549 V, ripple 0.483 V pp (14.311-14.794 V)
+  Vout avg 4.701 V, total ripple 353 mV pp (120 Hz feedthrough)
+  IL avg 0.470 A, total ripple 0.402 A pp
+  Pin 2.682 W (= mean(-(V(AC_SRC)-V(AC_RTN))*I(V1)))
+  Pout 2.211 W (= mean(Vout^2/10)), efficiency 82.43 %
+
+COMPARISON VS PYTHON MIRROR OF MATLAB MODEL (nominal complete system)
+  Quantity        LTspice 26.2.1    Python/MATLAB model
+  Vbus avg        14.549 V          14.842 V
+  Vbus ripple     0.483 V pp        0.520 V pp
+  Vout avg        4.701 V           4.801 V
+  Vout ripple     353 mV pp         496 mV pp
+  IL avg          0.470 A           0.480 A
+  Pin / Pout      2.682 / 2.211 W   2.755 / 2.307 W
+  Efficiency      82.43 %           83.74 %
+Agreement within ~2 % on averages/efficiency. Differences are
+expected: LTspice uses the real 1N4007/1N5819 device models
+(current-dependent forward drop, junction capacitance, series
+resistance) while the MATLAB/Python model uses fixed 0.7/0.4 V drops.
+
+LTSPICE EXPERIMENT SWEEP (Results/ltspice_experiments.csv)
+  Duty 0.25/0.34/0.45/0.50 -> Vout 3.450/4.701/6.150/6.778 V
+  Load 5/10/20 ohm -> Vout 4.504/4.701/4.836 V, eff 79.6/82.4/84.4 %
+  Freq 10/20/40 kHz -> IL ripple 0.569/0.402/0.318 A pp (total,
+    incl. 120 Hz envelope; switching part falls ~1/f)
+  Cbus 470/1000/2200 uF -> bus ripple 1.942/1.032/0.483 V pp,
+    Vout ripple 1.419/0.770/0.353 V pp
+All trends match the Python/MATLAB-model sweep direction-for-direction.
+
+HONESTY NOTE
+LTspice was actually run (above). MATLAB was NOT executed in this
+environment; the .m scripts mirror the executed Python equations and
+AnalyzeResults.m reads the LTspice CSV export in the same format.

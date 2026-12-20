@@ -1,9 +1,11 @@
 AC-to-DC Rectifier + Buck Converter -- Results Summary
 ============================================================
 Source: verified switching simulation (Python mirror of the MATLAB
-model, 1 us timestep). LTspice schematics are provided ready to
-run; LTspice/ngspice were NOT available in the build environment,
-so no LTspice results are claimed.
+model, 1 us timestep). LTspice 26.2.1 was subsequently run for real
+on all three schematics -- see Results/ltspice_results_summary.txt,
+Results/LTspice_Logs/, Results/LTspice_Screenshots/ and
+Results/ltspice_experiments.csv (Vout 4.701 V, efficiency 82.43 %,
+agreeing with this model within ~2 %).
 
 Nominal design: 12 V RMS 60 Hz -> bridge (1N4007) -> 2200 uF bus
 -> buck 20 kHz, duty 0.34, L=1 mH, Cout=470 uF -> 10 ohm load.
