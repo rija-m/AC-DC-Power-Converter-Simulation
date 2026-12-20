@@ -4,9 +4,9 @@ A low-voltage power-electronics simulation project by Rija Miah:
 12 V RMS AC is rectified by a full-wave bridge, smoothed on a DC bus,
 and stepped down to ~5 V DC by a PWM buck converter. The project is
 built three ways so the results can be cross-checked: **LTspice
-schematics**, a **MATLAB switching simulation with analysis**, and a
-verified Python mirror of the MATLAB model that generated the results
-shipped here.
+schematics (actually run in LTspice 26.2.1, with screenshots)**,
+a **MATLAB switching simulation with analysis**, and a verified
+Python mirror of the MATLAB model.
 
 > **Safety:** low-voltage educational simulation only (12 V RMS input).
 > This is not a mains power supply design and no hardware was built.
@@ -25,10 +25,40 @@ shipped here.
 
 ## Key results (nominal, steady state 150–200 ms)
 
-Measured from the verified switching simulation (RK4, 1 us timestep;
-see `Results/results_summary.txt`). LTspice schematics are provided
-ready to run — LTspice/ngspice were not available in the build
-environment, so no LTspice-run numbers are claimed.
+Cross-validated two ways: the verified switching simulation (RK4,
+1 us timestep; `Results/results_summary.txt`) and **real LTspice
+26.2.1 runs** of all three schematics (`Results/ltspice_results_summary.txt`,
+logs in `Results/LTspice_Logs/`, screenshots below). The two agree
+within ~2 %; LTspice is slightly lower because it uses the real
+1N4007/1N5819 device models instead of fixed diode drops.
+
+| Quantity | LTspice 26.2.1 | MATLAB/Python model |
+|---|---|---|
+| DC bus average | **14.549 V** | 14.842 V |
+| DC bus ripple | 0.483 V pp | 0.520 V pp |
+| Output voltage average | **4.701 V** | 4.801 V |
+| Output ripple, total | 353 mV pp | 496 mV pp |
+| Inductor current average | 0.470 A | 0.480 A |
+| Pin / Pout | 2.682 / 2.211 W | 2.755 / 2.307 W |
+| **Efficiency** | **82.43 %** | 83.74 % |
+
+Buck stage alone (stiff 15 V bus, LTspice): Vout 4.852 V, switching
+ripple 5.83 mV pp, IL ripple 0.175 A pp, stage efficiency 95.0 %.
+Rectifier alone (10 ohm directly on bus, LTspice): bus 11.917 V avg,
+2.869 V pp ripple under that heavy direct load.
+
+### LTspice screenshots (real LTspice 26.2.1 GUI captures)
+
+![Complete system schematic](Results/LTspice_Screenshots/complete_system_schematic.png)
+![Complete system waveforms](Results/LTspice_Screenshots/complete_system_waveforms.png)
+![Complete system steady-state zoom](Results/LTspice_Screenshots/complete_system_waveforms_zoom.png)
+![Rectifier schematic](Results/LTspice_Screenshots/rectifier_schematic.png)
+![Rectifier waveforms](Results/LTspice_Screenshots/rectifier_waveforms.png)
+![Buck schematic](Results/LTspice_Screenshots/buck_schematic.png)
+![Buck waveforms](Results/LTspice_Screenshots/buck_waveforms.png)
+![Buck switching zoom](Results/LTspice_Screenshots/buck_waveforms_zoom.png)
+
+Model values in detail:
 
 | Quantity | Value |
 |---|---|
@@ -64,6 +94,12 @@ filter damping are the fixes; the sweeps below quantify two of them.
   2.07 / 1.11 / 0.52 V pp and total output ripple 1.69 / 1.08 /
   0.50 V pp: input capacitance is the strongest ripple lever here.
 
+The same 13-case sweep was also run in LTspice
+(`Results/ltspice_experiments.csv`): duty → Vout 3.450/4.701/6.150/
+6.778 V; load efficiency 79.6/82.4/84.4 %; frequency IL ripple
+0.569/0.402/0.318 A pp; Cbus bus ripple 1.942/1.032/0.483 V pp —
+every trend matches the model sweep.
+
 Validation: 11/11 checks pass (output in range, efficiency < 100 %,
 Pin > Pout, all four sweep trends in the correct direction, inductor
 current never negative, bus below the 15.57 V rectified peak).
@@ -73,20 +109,30 @@ Inductor switching ripple matches theory (0.170 vs 0.171 A).
 
 ```
 LTspice/    Rectifier.asc, BuckConverter.asc, CompleteSystem.asc
-            (+ equivalent .cir netlists, README_LTspice.md)
+            (+ .plt plot settings, equivalent .cir netlists,
+             README_LTspice.md)
 MATLAB/     PowerConverterSimulation.m  (switching simulation, CSV + graphs)
             AnalyzeResults.m            (averages/ripple/power/efficiency)
 Python/     power_converter_simulation.py (mirror that generated Results/)
 Results/    complete_system_data.csv, experiments.csv,
-            results_summary.txt, fig1..fig6 PNG graphs
+            ltspice_complete_system_data.csv (LTspice export),
+            ltspice_experiments.csv, ltspice_results_summary.txt,
+            results_summary.txt, fig1..fig6 PNG graphs,
+            LTspice_Screenshots/ (8 GUI captures),
+            LTspice_Logs/ (.meas logs)
 Report/     AC_DC_Power_Converter_Report.pdf
 ```
 
 ## How to run
 
-**LTspice:** open any `LTspice/*.asc`, press Run, plot the labelled
-nets (BUS, SW, VOUT, PWM); `.meas` results are in the SPICE Error Log.
-Details in `LTspice/README_LTspice.md`.
+**LTspice (how to reproduce):** install LTspice (free, Analog
+Devices), open `LTspice/CompleteSystem.asc`, press Run — the `.tran`
+and `.meas` directives are on the schematic and the `.plt` file
+pre-loads V(vout)/V(bus)/I(L1) traces. `.meas` results (Vbus, Vout,
+IL, Pin, Pout, Efficiency) appear in View → SPICE Error Log.
+Same for `Rectifier.asc` and `BuckConverter.asc`. Details and the
+measured values to expect: `LTspice/README_LTspice.md` and
+`Results/ltspice_results_summary.txt`.
 
 **MATLAB:** run `MATLAB/PowerConverterSimulation.m` (no toolboxes) —
 it simulates at 1 us, prints metrics, exports
@@ -122,12 +168,13 @@ spec (45% gives 6.39 V, as the sweep shows).
 ## Resume bullets
 
 - Designed and simulated a two-stage AC–DC converter (1N4007 bridge
-  rectifier + 2200 uF smoothing + 20 kHz PWM buck) delivering ~4.8 V
-  at 0.48 A from 12 V RMS, 83.7 % simulated efficiency.
-- Built the converter three ways for cross-validation: LTspice
-  schematics with `.meas` instrumentation, a MATLAB RK4 switching
+  rectifier + 2200 uF smoothing + 20 kHz PWM buck) delivering ~4.7 V
+  at 0.47 A from 12 V RMS, 82.4 % efficiency measured in LTspice.
+- Built and cross-validated the converter three ways: LTspice
+  schematics with `.meas` instrumentation run in LTspice 26.2.1
+  (screenshots, logs, 13-case sweep), a MATLAB RK4 switching
   simulation (1 us step), and a Python mirror generating CSV data,
-  graphs and an 11-check validation suite.
+  graphs and an 11-check validation suite — models agree within ~2 %.
 - Ran duty/load/frequency/capacitor sweeps and identified 120 Hz
   bus-ripple feedthrough through the open-loop LC filter (~0.50 V pp)
   as the dominant output-ripple mechanism vs 8.5 mV pp switching
