@@ -1,0 +1,59 @@
+AC-to-DC Rectifier + Buck Converter -- Results Summary
+============================================================
+Source: verified switching simulation (Python mirror of the MATLAB
+model, 1 us timestep). LTspice schematics are provided ready to
+run; LTspice/ngspice were NOT available in the build environment,
+so no LTspice results are claimed.
+
+Nominal design: 12 V RMS 60 Hz -> bridge (1N4007) -> 2200 uF bus
+-> buck 20 kHz, duty 0.34, L=1 mH, Cout=470 uF -> 10 ohm load.
+Steady-state window: 150-200 ms (6 full 120 Hz ripple cycles).
+
+KEY MEASURED NUMBERS (nominal)
+  DC bus average        : 14.842 V
+  DC bus ripple (pp)    : 0.520 V (min 14.588, max 15.108)
+  Output voltage average: 4.801 V
+  Output ripple total pp: 496.1 mV (dominated by 120 Hz bus feedthrough, open loop)
+  Output switching ripple: 8.51 mV pp (median per switching period)
+  Inductor current avg  : 0.480 A
+  Inductor ripple total : 0.512 A pp (incl. 120 Hz envelope)
+  Inductor switching ripple: 0.170 A pp
+  Load current average  : 0.480 A
+  Output power Pout     : 2.307 W  (= mean(Vout^2/R))
+  Input power Pin       : 2.755 W  (= mean(Vac*Iac))
+  Efficiency            : 83.74 %
+  Losses (Pin-Pout)     : 0.448 W
+
+EXPERIMENTS (see experiments.csv for full table)
+  duty                 duty=0.25      Vout=3.557 V  ripple=293.2 mV  IL=0.356 A  dIL=0.343 A  bus=15.09 V  busRipple=0.302 V  eff=82.6%
+  duty                 duty=0.34      Vout=4.801 V  ripple=496.1 mV  IL=0.480 A  dIL=0.512 A  bus=14.84 V  busRipple=0.520 V  eff=83.7%
+  duty                 duty=0.45      Vout=6.390 V  ripple=1079.1 mV  IL=0.639 A  dIL=0.921 A  bus=14.47 V  busRipple=0.875 V  eff=83.9%
+  duty                 duty=0.50      Vout=6.945 V  ripple=1385.1 mV  IL=0.694 A  dIL=1.115 A  bus=14.32 V  busRipple=1.015 V  eff=83.8%
+  load                 R=5 ohm        Vout=4.649 V  ripple=591.9 mV  IL=0.930 A  dIL=0.548 A  bus=14.42 V  busRipple=0.943 V  eff=81.7%
+  load                 R=10 ohm       Vout=4.801 V  ripple=496.1 mV  IL=0.480 A  dIL=0.512 A  bus=14.84 V  busRipple=0.520 V  eff=83.7%
+  load                 R=20 ohm       Vout=4.896 V  ripple=409.9 mV  IL=0.245 A  dIL=0.460 A  bus=15.11 V  busRipple=0.283 V  eff=85.0%
+  frequency            fsw=10 kHz     Vout=4.784 V  ripple=474.0 mV  IL=0.478 A  dIL=0.663 A  bus=14.85 V  busRipple=0.517 V  eff=83.7%
+  frequency            fsw=20 kHz     Vout=4.786 V  ripple=472.4 mV  IL=0.479 A  dIL=0.494 A  bus=14.85 V  busRipple=0.516 V  eff=83.7%
+  frequency            fsw=40 kHz     Vout=4.788 V  ripple=467.4 mV  IL=0.479 A  dIL=0.407 A  bus=14.85 V  busRipple=0.515 V  eff=83.7%
+  smoothing_capacitor  Cbus=470 uF    Vout=4.633 V  ripple=1692.3 mV  IL=0.463 A  dIL=1.166 A  bus=14.28 V  busRipple=2.074 V  eff=83.9%
+  smoothing_capacitor  Cbus=1000 uF   Vout=4.747 V  ripple=1078.0 mV  IL=0.475 A  dIL=0.907 A  bus=14.68 V  busRipple=1.107 V  eff=83.8%
+  smoothing_capacitor  Cbus=2200 uF   Vout=4.801 V  ripple=496.1 mV  IL=0.480 A  dIL=0.512 A  bus=14.84 V  busRipple=0.520 V  eff=83.7%
+
+VALIDATION
+  [PASS] Nominal Vout within 4.75-5.25 V
+  [PASS] Efficiency below 100%
+  [PASS] Efficiency plausible (>50%)
+  [PASS] Pin > Pout (losses positive)
+  [PASS] Duty up -> Vout up
+  [PASS] Load R up -> Iout down
+  [PASS] Frequency up -> IL switching ripple down
+  [PASS] Frequency up -> Vout switching ripple down
+  [PASS] Smoothing cap up -> bus ripple down
+  [PASS] Inductor current never negative (diode blocks)
+  [PASS] Bus below rectified peak 15.57 V
+  11/11 checks passed.
+
+Theory cross-checks:
+  Rectified peak = 16.97 - 2*0.7 = 15.57 V; bus avg 14.84 V
+  Ideal buck Vout = duty*Vbus = 0.34*14.84 = 5.05 V (sim 4.80 V after switch/diode drops)
+  Inductor ripple theory dIL=(Vbus-Vout)*D/(L*f) = 0.171 A (sim switching 0.170 A)
