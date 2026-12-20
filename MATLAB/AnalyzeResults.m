@@ -7,7 +7,15 @@
 clear; clc; close all;
 
 resultsDir = fullfile(fileparts(mfilename('fullpath')), '..', 'Results');
-data = readmatrix(fullfile(resultsDir, 'complete_system_data.csv'));
+% Prefer the real LTspice export (same column format); fall back to
+% the MATLAB/Python-model export.
+ltFile = fullfile(resultsDir, 'ltspice_complete_system_data.csv');
+if exist(ltFile, 'file')
+    data = readmatrix(ltFile);
+    fprintf('Analysing LTspice export: %s\n', ltFile);
+else
+    data = readmatrix(fullfile(resultsDir, 'complete_system_data.csv'));
+end
 % Columns: time_s, vac_V, iac_A, vbus_V, pwm_V, vsw_V, il_A, vout_V
 t = data(:,1); vac = data(:,2); iac = data(:,3); vbus = data(:,4);
 il = data(:,7); vout = data(:,8);
