@@ -1,0 +1,27 @@
+LTspice 26.2.1 for Windows
+Circuit: Z:\home\hatch\workspace\.ltwork\run\BuckConverter.net
+Start Time: Sun Dec 20 10:27:04 2026
+solver = Normal
+Maximum thread count: 4
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+Files loaded:
+Z:\home\hatch\workspace\.ltwork\run\BuckConverter.net
+C:\users\root\AppData\Local\LTspice\lib\cmp\standard.dio
+
+vout_avg: AVG(V(VOUT))=4.85213570641 FROM 0.04 TO 0.05
+vout_min: MIN(V(VOUT))=4.84897089005 FROM 0.04 TO 0.05
+vout_max: MAX(V(VOUT))=4.85480213165 FROM 0.04 TO 0.05
+vout_ripple: Vout_max-Vout_min=0.00583124160767
+il_avg: AVG(I(L1))=0.485251385622 FROM 0.04 TO 0.05
+il_min: MIN(I(L1))=0.397741168737 FROM 0.04 TO 0.05
+il_max: MAX(I(L1))=0.572558939457 FROM 0.04 TO 0.05
+il_ripple: IL_max-IL_min=0.17481777072
+pin: AVG(-V(BUS)*I(Vbus))=2.47728563247 FROM 0.04 TO 0.05
+pout: AVG(V(VOUT)*V(VOUT)/10)=2.35432224451 FROM 0.04 TO 0.05
+efficiency: Pout/Pin*100=95.0363661605
+
+Total elapsed time: 1.659 seconds.
