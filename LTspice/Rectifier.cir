@@ -1,6 +1,6 @@
 * Full-wave bridge rectifier + smoothing capacitor (LTspice/ngspice netlist)
 * Equivalent to Rectifier.asc. Low-voltage educational simulation only.
-V1 AC_SRC 0 SINE(0 16.97 60)
+V1 AC_SRC AC_RTN SINE(0 16.97 60)
 Rs AC_SRC AC_IN 0.5
 D1 AC_IN BUS D1N4007
 D2 AC_RTN BUS D1N4007

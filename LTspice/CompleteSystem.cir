@@ -1,5 +1,5 @@
 * Complete system: bridge rectifier + smoothing + PWM buck (equivalent to CompleteSystem.asc)
-V1 AC_SRC 0 SINE(0 16.97 60)
+V1 AC_SRC AC_RTN SINE(0 16.97 60)
 Rs AC_SRC AC_IN 0.5
 D1 AC_IN BUS D1N4007
 D2 AC_RTN BUS D1N4007
@@ -28,4 +28,7 @@ Rload VOUT 0 10
 .meas TRAN IL_min MIN I(L1) FROM=150m TO=200m
 .meas TRAN IL_max MAX I(L1) FROM=150m TO=200m
 .meas TRAN IL_ripple PARAM IL_max-IL_min
+.meas TRAN Pin AVG -(V(AC_SRC)-V(AC_RTN))*I(V1) FROM=150m TO=200m
+.meas TRAN Pout AVG V(VOUT)*V(VOUT)/10 FROM=150m TO=200m
+.meas TRAN Efficiency PARAM Pout/Pin*100
 .end

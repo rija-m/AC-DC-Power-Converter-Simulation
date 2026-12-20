@@ -1,13 +1,17 @@
 # LTspice schematics
 
-Three ready-to-run LTspice schematics (plus equivalent `.cir` netlists
-for LTspice/ngspice). **Honesty note:** LTspice and ngspice were not
-available in the environment where this project was assembled, so
-these schematics have not been executed there. All numerical results
-in this repository come from the verified switching simulation
-(MATLAB model + its Python mirror, `Results/results_summary.txt`).
-Open the schematics in LTspice and run them to cross-check — the
-`.meas` directives print the same quantities reported in `Results/`.
+Three LTspice schematics (plus `.plt` plot settings and equivalent
+`.cir` netlists), **actually run in LTspice 26.2.1** on 2026-12-20.
+Measured `.meas` values: Rectifier bus 11.917 V avg / 2.869 V pp
+ripple (10 ohm direct load); Buck Vout 4.852 V, 5.83 mV pp switching
+ripple, 95.0 % stage efficiency; Complete system Vbus 14.549 V,
+Vout 4.701 V, Pin 2.682 W, Pout 2.211 W, efficiency 82.43 %.
+Full logs: `../Results/LTspice_Logs/`; screenshots:
+`../Results/LTspice_Screenshots/`; summary and comparison with the
+MATLAB/Python model: `../Results/ltspice_results_summary.txt`.
+Running them first exposed three unconnected pins in the hand-written
+schematics (bus = 0 V); the wires were fixed with no component-value
+changes — a good reminder to always check the netlist for NC nodes.
 
 ## How to run
 
@@ -61,4 +65,6 @@ Open the schematics in LTspice and run them to cross-check — the
 - Input capacitor: `Cbus` 470u / 1000u / 2200u — bus ripple falls
   roughly in inverse proportion to capacitance.
 
-These are the same sweeps tabulated in `Results/experiments.csv`.
+These sweeps were run in LTspice and are tabulated in
+`../Results/ltspice_experiments.csv` (model version:
+`../Results/experiments.csv`).
