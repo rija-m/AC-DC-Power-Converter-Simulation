@@ -1,0 +1,31 @@
+* Complete system: bridge rectifier + smoothing + PWM buck (equivalent to CompleteSystem.asc)
+V1 AC_SRC 0 SINE(0 16.97 60)
+Rs AC_SRC AC_IN 0.5
+D1 AC_IN BUS D1N4007
+D2 AC_RTN BUS D1N4007
+D3 0 AC_IN D1N4007
+D4 0 AC_RTN D1N4007
+Cbus BUS 0 2200u
+Vpwm PWM 0 PULSE(0 5 0 10n 10n 17u 50u)
+S1 BUS SW PWM 0 SWMOD
+Dfw 0 SW DSCHOTTKY
+L1 SW VOUT 1m
+Cout VOUT 0 470u
+Rload VOUT 0 10
+.model SWMOD SW(Ron=0.05 Roff=1Meg Vt=2.5 Vh=0)
+.model D1N4007 D(Is=7.02767n Rs=0.0341512 N=1.80803 Cjo=18.7p Vj=0.7 M=0.5 Bv=1000 Ibv=5u)
+.model DSCHOTTKY D(Is=2.5u Rs=0.04 N=1.05 Cjo=100p Vj=0.4 Bv=40 Ibv=10u)
+.tran 0 200m 0 1u
+.meas TRAN Vbus_avg AVG V(BUS) FROM=150m TO=200m
+.meas TRAN Vbus_min MIN V(BUS) FROM=150m TO=200m
+.meas TRAN Vbus_max MAX V(BUS) FROM=150m TO=200m
+.meas TRAN Vbus_ripple PARAM Vbus_max-Vbus_min
+.meas TRAN Vout_avg AVG V(VOUT) FROM=150m TO=200m
+.meas TRAN Vout_min MIN V(VOUT) FROM=150m TO=200m
+.meas TRAN Vout_max MAX V(VOUT) FROM=150m TO=200m
+.meas TRAN Vout_ripple PARAM Vout_max-Vout_min
+.meas TRAN IL_avg AVG I(L1) FROM=150m TO=200m
+.meas TRAN IL_min MIN I(L1) FROM=150m TO=200m
+.meas TRAN IL_max MAX I(L1) FROM=150m TO=200m
+.meas TRAN IL_ripple PARAM IL_max-IL_min
+.end

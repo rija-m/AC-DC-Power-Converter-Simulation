@@ -1,0 +1,17 @@
+* Full-wave bridge rectifier + smoothing capacitor (LTspice/ngspice netlist)
+* Equivalent to Rectifier.asc. Low-voltage educational simulation only.
+V1 AC_SRC 0 SINE(0 16.97 60)
+Rs AC_SRC AC_IN 0.5
+D1 AC_IN BUS D1N4007
+D2 AC_RTN BUS D1N4007
+D3 0 AC_IN D1N4007
+D4 0 AC_RTN D1N4007
+Cbus BUS 0 2200u
+Rload BUS 0 10
+.model D1N4007 D(Is=7.02767n Rs=0.0341512 N=1.80803 Cjo=18.7p Vj=0.7 M=0.5 Bv=1000 Ibv=5u)
+.tran 0 120m 0 50u
+.meas TRAN Vbus_avg AVG V(BUS) FROM=100m TO=120m
+.meas TRAN Vbus_min MIN V(BUS) FROM=100m TO=120m
+.meas TRAN Vbus_max MAX V(BUS) FROM=100m TO=120m
+.meas TRAN Vbus_ripple PARAM Vbus_max-Vbus_min
+.end
